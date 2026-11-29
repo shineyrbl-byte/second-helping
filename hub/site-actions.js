@@ -46,7 +46,7 @@ class SiteActions {
   static planAction() {
     return {
       name: 'plan_pickups',
-      description: "Plan pickups for the current need and show the plan on the page. Pass offers: the items the shops' assistants named, as {shopId, itemId, portions}, with shop ids from get_hub_state and item ids exactly as the shops gave them. The page checks every offer against that shop's public surplus feed and rejects any item or portion count the feed does not list, then plans the fewest stops in order, with arrival times and pickup windows. With no offers, it plans from all feeds. Returns the plan, rejected offers and unreadable feeds.",
+      description: "Plan pickups for the current need and show the plan on the page. Pass offers: the items the shops' assistants named, as {shopId, itemId, portions}, with shop ids from get_hub_state and item ids exactly as the shops gave them. The page checks every offer against that shop's public surplus feed and rejects any item or portion count the feed does not list, then plans the fewest stops in order, with arrival times and pickup windows. With no offers, it plans from all feeds. An offered item counts with the portions its feed lists, and if the offers leave a shortfall, fitting items on the feeds that no shop named are added. Returns the plan, rejected offers, counts corrected to the feed, items added from feeds, and unreadable feeds.",
       effect: 'write',
       inputSchema: {
         type: 'object', additionalProperties: false,

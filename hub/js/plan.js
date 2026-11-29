@@ -26,11 +26,27 @@ export async function readFeeds(shops, fetchFn = fetch) {
  */
 export function buildPlan(feeds, offers, need, opts) {
   const good = feeds.filter((f) => f.ok).map((f) => f.feed);
-  const list = offers?.length ? offers : good.flatMap((f) => f.items.map((i) => ({ shopId: f.shop.id, itemId: i.id })));
-  const { verified, rejected } = verifyOffers(list, good);
-  const plan = planPickups(verified, need, opts);
-  return { ...plan, verifiedOffers: verified.length, rejected: rejected.map((r) => ({ ...r.offer, reason: r.reason })),
-    unreadable: feeds.filter((f) => !f.ok).map((f) => ({ shop: f.shop.name, error: f.error })), source: offers?.length ? 'agent offers, verified against feeds' : 'all published feeds' };
+  const all = good.flatMap((f) => f.items.map((i) => ({ shopId: f.shop.id, itemId: i.id })));
+  const fromAgents = Boolean(offers?.length);
+  const { verified, rejected } = verifyOffers(fromAgents ? offers : all, good);
+  // The feed is the source of truth: an offered item counts with the portions its feed lists.
+  // (Agents relay text and can drop digits; inflated counts were already rejected above.)
+  const corrected = [];
+  for (const v of verified) if (v.portions < v.item.portions) { corrected.push({ shop: v.shop.name, item: v.item.name, said: v.portions, feed: v.item.portions }); v.portions = v.item.portions; }
+  let plan = planPickups(verified, need, opts), toppedUp = [];
+  // Still short? Top up with fitting items on the same feeds that no assistant named, so a forgetful answer cannot leave people short.
+  if (fromAgents && plan.shortfall > 0) {
+    const named = new Set(verified.map((v) => `${v.shop.id}/${v.item.id}`));
+    const extra = verifyOffers(all.filter((o) => !named.has(`${o.shopId}/${o.itemId}`)), good).verified;
+    const withExtra = planPickups([...verified, ...extra], need, opts);
+    if (withExtra.portions > plan.portions) {
+      toppedUp = withExtra.stops.flatMap((st) => st.items.filter((it) => !named.has(`${st.shop.id}/${it.id}`)).map((it) => ({ shop: st.shop.name, item: it.name, portions: it.portions })));
+      plan = withExtra;
+    }
+  }
+  return { ...plan, verifiedOffers: verified.length, rejected: rejected.map((r) => ({ ...r.offer, reason: r.reason })), corrected, toppedUp,
+    unreadable: feeds.filter((f) => !f.ok).map((f) => ({ shop: f.shop.name, error: f.error })),
+    source: fromAgents ? (toppedUp.length ? 'agent offers, verified against feeds, topped up from feeds' : 'agent offers, verified against feeds') : 'all published feeds' };
 }
 
 /** Normalise a need from the form or an action, refusing what makes no sense. */

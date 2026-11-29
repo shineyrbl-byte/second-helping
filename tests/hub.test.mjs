@@ -57,3 +57,16 @@ test('dinner for 30 (meals, halal) comes from the café and the bakery, not the 
   assert.ok(plan.stops.every((s) => s.shop.id !== 'harbour_grocer'), plan.stops.map((s) => s.shop.id).join());
   assert.ok(plan.excluded.some((e) => e.item === 'Mixed vegetable boxes' && e.why.some((w) => w.includes('produce'))));
 });
+
+test('feed is the source of truth: low counts corrected, shortfall topped up from feeds', async () => {
+  const r = await readFeeds(shops, async (u) => ({ ok: true, status: 200, json: async () => feeds[u] }));
+  const need = { people: 30, categories: ['meal'], dietary: ['halal'], pickupBy: '20:00', date: DATE };
+  // What happened live: the assistants relayed only 14 pasties and 7 of 16 soups.
+  const plan = buildPlan(r, [{ shopId: 'crumb_and_kettle', itemId: 'vegetable-pasties', portions: 14 }, { shopId: 'lantern_cafe', itemId: 'lentil-soup', portions: 7 }], need, { start, now: '18:00', speedKmh: 12 });
+  assert.deepEqual(plan.corrected.map((c) => [c.item, c.said, c.feed]), [['Red lentil soup (litre tubs)', 7, 16]]);
+  assert.equal(plan.shortfall, 0);
+  assert.equal(plan.source, 'agent offers, verified against feeds');
+  const thin = buildPlan(r, [{ shopId: 'crumb_and_kettle', itemId: 'vegetable-pasties' }], need, { start, now: '18:00', speedKmh: 12 });
+  assert.equal(thin.shortfall, 0, 'topped up');
+  assert.ok(thin.toppedUp.length > 0 && thin.source.includes('topped up'));
+});

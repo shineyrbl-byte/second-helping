@@ -63,7 +63,7 @@ export class HubPage {
     return {
       source: p.source, people: p.people, portions: p.portions, shortfall: p.shortfall, finish: p.finish, anyStopLate: p.late,
       stops: p.stops.map((st) => ({ shopId: st.shop.id, shop: st.shop.name, address: st.shop.address, km: st.km, eta: st.eta, window: st.window, late: st.late, items: st.items })),
-      rejectedOffers: p.rejected, unreadableFeeds: p.unreadable, excludedCount: p.excluded.length,
+      rejectedOffers: p.rejected, correctedToFeed: p.corrected, toppedUpFromFeeds: p.toppedUp, unreadableFeeds: p.unreadable, excludedCount: p.excluded.length,
       excludedExamples: p.excluded.slice(0, 6),
     };
   }
@@ -114,7 +114,7 @@ export class HubPage {
     const head = this.el('p', `summary ${p.shortfall ? 'short' : 'covered'}`, p.shortfall
       ? `${p.portions} of ${p.people} portions found: short by ${p.shortfall}.`
       : `${p.portions} portions for ${p.people} people, ${p.stops.length} stop${p.stops.length === 1 ? '' : 's'}, back by about ${p.finish}.`);
-    const src = this.el('p', 'muted', `From ${p.source}.${p.rejected.length ? ` ${p.rejected.length} offer(s) rejected by the feed check.` : ''}${p.unreadable.length ? ` Unreadable: ${p.unreadable.map((u) => u.shop).join(', ')}.` : ''}`);
+    const src = this.el('p', 'muted', `From ${p.source}.${p.rejected.length ? ` ${p.rejected.length} offer(s) rejected by the feed check.` : ''}${p.corrected?.length ? ` ${p.corrected.length} portion count(s) corrected to the feed.` : ''}${p.toppedUp?.length ? ` Topped up with ${p.toppedUp.length} item(s) no assistant named.` : ''}${p.unreadable.length ? ` Unreadable: ${p.unreadable.map((u) => u.shop).join(', ')}.` : ''}`);
     const ol = this.el('ol', 'stops');
     for (const st of p.stops) {
       const li = this.el('li', st.late ? 'late' : '');
