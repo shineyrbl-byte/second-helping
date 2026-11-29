@@ -15,7 +15,7 @@ const PUBLIC = /^\/(agent-manifest\.json|[a-z0-9_]+\.network\.json|links\.json|a
 export async function startSites({ quiet = false } = {}) {
   const log = [], servers = [];
   for (const [id, origin] of Object.entries(LOCAL)) {
-    const dir = join(ROOT, 'sites', id);
+    const dir = join(ROOT, 'sites', id === 'hub' ? 'second-helping' : id.replaceAll('_', '-'));
     if (!existsSync(dir)) { if (!quiet) console.log(`skip ${id}: ${dir} not built`); continue; }
     const url = new URL(origin);
     const server = createServer(async (req, res) => {

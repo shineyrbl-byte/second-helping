@@ -11,6 +11,8 @@ const env = process.argv.includes('--env') ? process.argv[process.argv.indexOf('
 const ORIGINS = JSON.parse(readFileSync(join(ROOT, 'sites.config.json'), 'utf8'))[env];
 if (!ORIGINS) throw new Error(`unknown env ${env}`);
 export const SHOP_IDS = ['crumb_and_kettle', 'lantern_cafe', 'harbour_grocer'];
+/** Output folder per site; Vercel names each project after its folder. */
+export const DIR = (id) => (id === 'hub' ? 'second-helping' : id.replaceAll('_', '-'));
 /** Empty a site folder but keep its .vercel link, so redeploys go to the same Vercel project. */
 function resetDir(out) {
   const link = join(out, '.vercel'), keep = join(ROOT, 'sites', `.vercel-${out.split('/').pop()}`);
@@ -68,7 +70,7 @@ export default function handler() {
 
 for (const id of SHOP_IDS) {
   const { SHOP: shop } = await import(pathToFileURL(join(ROOT, 'shops', `${id}.js`)).href);
-  const out = join(ROOT, 'sites', id), origin = ORIGINS[id];
+  const out = join(ROOT, 'sites', DIR(id)), origin = ORIGINS[id];
   resetDir(out);
   for (const f of readdirSync(join(ROOT, 'shop'))) {
     if (f.includes('.template.') || f === 'kit') continue;
@@ -100,7 +102,7 @@ for (const id of SHOP_IDS) {
 
 // ---------- the Second Helping coordinator ----------
 {
-  const out = join(ROOT, 'sites', 'hub'), origin = ORIGINS.hub;
+  const out = join(ROOT, 'sites', DIR('hub')), origin = ORIGINS.hub;
   const shops = [];
   for (const id of SHOP_IDS) {
     const { SHOP: shop } = await import(pathToFileURL(join(ROOT, 'shops', `${id}.js`)).href);

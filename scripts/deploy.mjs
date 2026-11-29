@@ -11,11 +11,13 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG = join(ROOT, 'sites.config.json');
 const SITES = ['hub', 'crumb_and_kettle', 'lantern_cafe', 'harbour_grocer'];
+// Each site deploys from its own folder, and Vercel names the project after it.
+const DIR = (id) => (id === 'hub' ? 'second-helping' : id.replaceAll('_', '-'));
 
 function build() { execFileSync('node', [join(ROOT, 'scripts', 'build-sites.mjs'), '--env', 'prod'], { stdio: 'inherit' }); }
 function deploy(site) {
   console.log(`\n▲ deploying ${site}…`);
-  const out = execFileSync('npx', ['--yes', 'vercel', '--prod', '--yes'], { cwd: join(ROOT, 'sites', site), encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  const out = execFileSync('npx', ['--yes', 'vercel', '--prod', '--yes'], { cwd: join(ROOT, 'sites', DIR(site)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
   const url = out.match(/"productionUrl":\s*"([^"]+)"/)?.[1] ?? out.match(/Aliased\s+(https:\/\/\S+)/)?.[1];
   if (!url) throw new Error(`could not read ${site}'s production URL from Vercel's output:\n${out.slice(-800)}`);
   console.log(`  ${site}: ${url}`);
