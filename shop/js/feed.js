@@ -15,7 +15,7 @@ export function buildFeed(shop, date, networkUrl) {
     items: shop.surplus.map((s) => ({
       id: s.id, name: s.name, portions: s.portions, dietary: s.dietary ?? [], allergens: s.allergens ?? [],
       pickupFrom: s.pickupFrom, pickupUntil: s.pickupUntil, useBy: addDays(date, s.useByDays ?? 0),
-      storage: s.storage ?? 'ambient', ...(s.note ? { note: s.note } : {}),
+      storage: s.storage ?? 'ambient', ...(s.category ? { category: s.category } : {}), ...(s.note ? { note: s.note } : {}),
     })),
   };
   const v = validateFeed(feed);

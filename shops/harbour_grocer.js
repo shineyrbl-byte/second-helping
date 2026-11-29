@@ -8,8 +8,8 @@ export const SHOP = {
   about: 'A family grocer. Short-dated produce and dairy go to Second Helping partners each evening instead of the bin.',
   menu: [['Seasonal veg box', '£12.00'], ['Fruit bag', '£5.00'], ['Free-range eggs (6)', '£2.40'], ['Whole milk 2 L', '£1.85']],
   surplus: [
-    { id: 'veg-boxes', name: 'Mixed vegetable boxes', portions: 12, dietary: ['vegan', 'halal', 'kosher', 'gluten-free', 'dairy-free', 'nut-free'], allergens: [], pickupFrom: '20:00', pickupUntil: '21:15', useByDays: 3, storage: 'ambient', note: 'Each box feeds about 2 people for a day.' },
-    { id: 'fruit-bags', name: 'Fruit bags', portions: 15, dietary: ['vegan', 'halal', 'kosher', 'gluten-free', 'dairy-free', 'nut-free'], allergens: [], pickupFrom: '20:00', pickupUntil: '21:15', useByDays: 2, storage: 'ambient' },
-    { id: 'yoghurt-pots', name: 'Natural yoghurt pots', portions: 20, dietary: ['vegetarian', 'halal', 'gluten-free', 'nut-free'], allergens: ['milk'], pickupFrom: '20:00', pickupUntil: '21:15', useByDays: 1, storage: 'chilled' },
+    { id: 'veg-boxes', category: 'produce', name: 'Mixed vegetable boxes', portions: 12, dietary: ['vegan', 'halal', 'kosher', 'gluten-free', 'dairy-free', 'nut-free'], allergens: [], pickupFrom: '20:00', pickupUntil: '21:15', useByDays: 3, storage: 'ambient', note: 'Each box feeds about 2 people for a day.' },
+    { id: 'fruit-bags', category: 'produce', name: 'Fruit bags', portions: 15, dietary: ['vegan', 'halal', 'kosher', 'gluten-free', 'dairy-free', 'nut-free'], allergens: [], pickupFrom: '20:00', pickupUntil: '21:15', useByDays: 2, storage: 'ambient' },
+    { id: 'yoghurt-pots', category: 'dairy', name: 'Natural yoghurt pots', portions: 20, dietary: ['vegetarian', 'halal', 'gluten-free', 'nut-free'], allergens: ['milk'], pickupFrom: '20:00', pickupUntil: '21:15', useByDays: 1, storage: 'chilled' },
   ],
 };

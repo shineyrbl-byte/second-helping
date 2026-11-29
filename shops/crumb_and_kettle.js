@@ -8,9 +8,9 @@ export const SHOP = {
   about: 'We bake every morning and never sell yesterday\'s bread. Whatever is left at closing goes to Second Helping partners: food banks, shelters and the community fridge.',
   menu: [['Sourdough loaf', '£4.20'], ['Vegetable pasty', '£3.80'], ['Cornish pasty', '£4.10'], ['Cinnamon bun', '£2.60'], ['Seeded rye', '£4.50']],
   surplus: [
-    { id: 'sourdough-loaves', name: 'Sourdough loaves', portions: 9, dietary: ['vegan', 'halal', 'dairy-free', 'nut-free'], allergens: ['cereals-gluten'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 1, storage: 'ambient', note: 'Whole loaves, about 8 slices each.' },
-    { id: 'vegetable-pasties', name: 'Vegetable pasties', portions: 14, dietary: ['vegetarian', 'halal', 'nut-free'], allergens: ['cereals-gluten', 'milk', 'eggs'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 0, storage: 'ambient', note: 'Reheat to 75°C.' },
-    { id: 'cornish-pasties', name: 'Cornish pasties (beef)', portions: 6, dietary: ['nut-free'], allergens: ['cereals-gluten', 'milk', 'eggs'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 0, storage: 'ambient' },
-    { id: 'cinnamon-buns', name: 'Cinnamon buns', portions: 18, dietary: ['vegetarian'], allergens: ['cereals-gluten', 'milk', 'eggs', 'soya'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 1, storage: 'ambient' },
+    { id: 'sourdough-loaves', category: 'bakery', name: 'Sourdough loaves', portions: 9, dietary: ['vegan', 'halal', 'dairy-free', 'nut-free'], allergens: ['cereals-gluten'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 1, storage: 'ambient', note: 'Whole loaves, about 8 slices each.' },
+    { id: 'vegetable-pasties', category: 'meal', name: 'Vegetable pasties', portions: 14, dietary: ['vegetarian', 'halal', 'nut-free'], allergens: ['cereals-gluten', 'milk', 'eggs'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 0, storage: 'ambient', note: 'Reheat to 75°C.' },
+    { id: 'cornish-pasties', category: 'meal', name: 'Cornish pasties (beef)', portions: 6, dietary: ['nut-free'], allergens: ['cereals-gluten', 'milk', 'eggs'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 0, storage: 'ambient' },
+    { id: 'cinnamon-buns', category: 'snack', name: 'Cinnamon buns', portions: 18, dietary: ['vegetarian'], allergens: ['cereals-gluten', 'milk', 'eggs', 'soya'], pickupFrom: '18:30', pickupUntil: '19:30', useByDays: 1, storage: 'ambient' },
   ],
 };

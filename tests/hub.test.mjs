@@ -49,3 +49,11 @@ test('checkNeed refuses nonsense', () => {
   assert.equal(checkNeed({ people: 12, pickupBy: '8pm' }).field, 'pickupBy');
   assert.equal(checkNeed({ people: 12, pickupBy: '20:00' }).ok, true);
 });
+
+test('dinner for 30 (meals, halal) comes from the café and the bakery, not the grocer', async () => {
+  const r = await readFeeds(shops, async (u) => ({ ok: true, status: 200, json: async () => feeds[u] }));
+  const plan = buildPlan(r, [], { people: 30, categories: ['meal'], dietary: ['halal'], pickupBy: '20:00', date: DATE }, { start, now: '18:00', speedKmh: 12 });
+  assert.equal(plan.shortfall, 0);
+  assert.ok(plan.stops.every((s) => s.shop.id !== 'harbour_grocer'), plan.stops.map((s) => s.shop.id).join());
+  assert.ok(plan.excluded.some((e) => e.item === 'Mixed vegetable boxes' && e.why.some((w) => w.includes('produce'))));
+});

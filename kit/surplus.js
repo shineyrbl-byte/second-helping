@@ -7,6 +7,8 @@ export const DIETARY = ['vegetarian', 'vegan', 'halal', 'kosher', 'gluten-free',
 // The 14 allergens food businesses must declare in the UK and EU.
 export const ALLERGENS = ['celery', 'cereals-gluten', 'crustaceans', 'eggs', 'fish', 'lupin', 'milk', 'molluscs', 'mustard', 'tree-nuts', 'peanuts', 'sesame', 'soya', 'sulphites'];
 export const STORAGE = ['ambient', 'chilled', 'frozen'];
+/** What kind of food an item is, so a need for a meal is not filled with yoghurt pots. */
+export const CATEGORIES = ['meal', 'bakery', 'produce', 'dairy', 'snack'];
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -27,7 +29,7 @@ export const FEED_SCHEMA = {
       id: { type: 'string' }, name: { type: 'string' }, portions: { type: 'integer', minimum: 0 },
       dietary: { type: 'array', items: { enum: DIETARY } }, allergens: { type: 'array', items: { enum: ALLERGENS } },
       pickupFrom: { type: 'string', description: 'HH:MM' }, pickupUntil: { type: 'string', description: 'HH:MM' },
-      useBy: { type: 'string', format: 'date' }, storage: { enum: STORAGE }, note: { type: 'string' } } } },
+      useBy: { type: 'string', format: 'date' }, storage: { enum: STORAGE }, category: { enum: CATEGORIES }, note: { type: 'string' } } } },
   },
 };
 
@@ -55,6 +57,7 @@ export function validateFeed(feed) {
     for (const a of it?.allergens ?? []) if (!ALLERGENS.includes(a)) e(`${at}: unknown allergen "${a}"`);
     if (it?.useBy && !DATE.test(it.useBy)) e(`${at}: useBy must be YYYY-MM-DD`);
     if (it?.storage && !STORAGE.includes(it.storage)) e(`${at}: storage must be one of ${STORAGE.join(', ')}`);
+    if (it?.category && !CATEGORIES.includes(it.category)) e(`${at}: category must be one of ${CATEGORIES.join(', ')}`);
   });
   return { ok: errors.length === 0, errors };
 }
@@ -65,6 +68,7 @@ export function itemFits(item, need, feedDate) {
   let fits = true;
   const no = (r) => { fits = false; reasons.push(r); };
   if (item.portions <= 0) no('none left');
+  if (need.categories?.length && !need.categories.includes(item.category)) no(`${item.category ? `a ${item.category} item` : 'no category given'}, not ${need.categories.join(' or ')}`);
   for (const d of need.dietary ?? []) if (!(item.dietary ?? []).includes(d)) no(`not marked ${d}`);
   const bad = (item.allergens ?? []).filter((a) => (need.avoidAllergens ?? []).includes(a));
   if (bad.length) no(`contains ${bad.join(', ')}`);

@@ -4,7 +4,7 @@
 import { SHOPS } from '../js/site-config.js';
 import { HUB } from '../js/hub-data.js';
 import { readFeeds, buildPlan, checkNeed } from '../js/plan.js';
-import { DIETARY, ALLERGENS } from '../kit/surplus.js';
+import { DIETARY, ALLERGENS, CATEGORIES } from '../kit/surplus.js';
 import { today, clock } from '../kit/time.js';
 
 class BridgeActions {
@@ -17,6 +17,7 @@ class BridgeActions {
         type: 'object', additionalProperties: false, required: ['people'],
         properties: {
           people: { type: 'integer', minimum: 1, maximum: 500, description: 'How many people to feed.' },
+          categories: { type: 'array', maxItems: 5, items: { type: 'string', enum: CATEGORIES }, description: 'Kinds of food wanted: meal, bakery, produce, dairy, snack. Leave out for any.' },
           dietary: { type: 'array', maxItems: 7, items: { type: 'string', enum: DIETARY }, description: 'Dietary needs every item must meet.' },
           avoidAllergens: { type: 'array', maxItems: 14, items: { type: 'string', enum: ALLERGENS }, description: 'Allergens to avoid.' },
           pickupBy: { type: 'string', minLength: 5, maxLength: 5, description: 'Latest pickup start, HH:MM, Marrow Point time.' },
@@ -24,7 +25,7 @@ class BridgeActions {
         },
       },
       async execute(args) {
-        const need = { dietary: [], avoidAllergens: [], ...args, date: today() };
+        const need = { categories: [], dietary: [], avoidAllergens: [], ...args, date: today() };
         const c = checkNeed(need);
         if (!c.ok) return c;
         const start = HUB.starts.find((s) => s.id === args.start) ?? HUB.starts[0];

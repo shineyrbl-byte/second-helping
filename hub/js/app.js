@@ -3,7 +3,7 @@
 import { HUB } from './hub-data.js';
 import { SHOPS } from './site-config.js';
 import { readFeeds, buildPlan, checkNeed } from './plan.js';
-import { DIETARY, ALLERGENS } from '../kit/surplus.js';
+import { DIETARY, ALLERGENS, CATEGORIES } from '../kit/surplus.js';
 import { today, clock, longDate, ZONE } from '../kit/time.js';
 
 const LABEL = (s) => s.replace(/-/g, ' ');
@@ -11,7 +11,7 @@ const LABEL = (s) => s.replace(/-/g, ' ');
 export class HubPage {
   constructor(doc, fetchFn = (...a) => fetch(...a)) {
     this.doc = doc; this.fetch = fetchFn;
-    this.need = { people: 30, dietary: ['halal'], avoidAllergens: [], pickupBy: '20:00', start: HUB.starts[0].id, transport: 'cycle' };
+    this.need = { people: 30, categories: ['meal'], dietary: ['halal'], avoidAllergens: [], pickupBy: '20:00', start: HUB.starts[0].id, transport: 'cycle' };
     this.feeds = []; this.plan = null; this.holds = []; this.version = 0;
   }
 
@@ -24,7 +24,7 @@ export class HubPage {
       partnerShops: SHOPS.map((s) => { const f = this.feeds.find((x) => x.shop.id === s.id); return { id: s.id, name: s.name, network: s.network, site: s.base, feed: f ? (f.ok ? `ok, ${f.feed.items.length} items for ${f.feed.date}` : f.error) : 'not read yet' }; }),
       plan: this.plan ? this.summarise(this.plan) : null,
       holds: this.holds, version: this.version,
-      options: { dietary: DIETARY, allergens: ALLERGENS, starts: HUB.starts.map((s) => ({ id: s.id, name: s.name })), transport: Object.keys(HUB.transport) },
+      options: { categories: CATEGORIES, dietary: DIETARY, allergens: ALLERGENS, starts: HUB.starts.map((s) => ({ id: s.id, name: s.name })), transport: Object.keys(HUB.transport) },
       note: 'Demo in the fictional town of Marrow Point. Holds are made on each shop\'s own site; nothing is really collected.',
     };
   }
@@ -88,6 +88,7 @@ export class HubPage {
     f.elements.pickupBy.value = this.need.pickupBy ?? '';
     f.elements.start.value = this.need.start;
     f.elements.transport.value = this.need.transport;
+    for (const c of f.querySelectorAll('input[name="categories"]')) c.checked = (this.need.categories ?? []).includes(c.value);
     for (const c of f.querySelectorAll('input[name="dietary"]')) c.checked = this.need.dietary.includes(c.value);
     for (const c of f.querySelectorAll('input[name="avoidAllergens"]')) c.checked = this.need.avoidAllergens.includes(c.value);
     const d = this.doc.querySelector('#today'); if (d) d.textContent = `${longDate()}, ${clock()} Marrow Point time`;
@@ -138,6 +139,7 @@ export class HubPage {
   wire() {
     const f = this.doc.querySelector('#need');
     const opts = (name, list) => list.map((v) => `<label class="chk"><input type="checkbox" name="${name}" value="${v}"> ${LABEL(v)}</label>`).join('');
+    this.doc.querySelector('#category-box').innerHTML = opts('categories', CATEGORIES);
     this.doc.querySelector('#dietary-box').innerHTML = opts('dietary', DIETARY);
     this.doc.querySelector('#allergen-box').innerHTML = opts('avoidAllergens', ALLERGENS);
     f.elements.start.innerHTML = HUB.starts.map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
@@ -156,7 +158,7 @@ export class HubPage {
   readForm() {
     const f = this.doc.querySelector('#need'), e = f.elements;
     return { people: Number(e.people.value), pickupBy: e.pickupBy.value || undefined, start: e.start.value, transport: e.transport.value,
-      dietary: [...f.querySelectorAll('input[name="dietary"]:checked')].map((c) => c.value), avoidAllergens: [...f.querySelectorAll('input[name="avoidAllergens"]:checked')].map((c) => c.value) };
+      categories: [...f.querySelectorAll('input[name="categories"]:checked')].map((c) => c.value), dietary: [...f.querySelectorAll('input[name="dietary"]:checked')].map((c) => c.value), avoidAllergens: [...f.querySelectorAll('input[name="avoidAllergens"]:checked')].map((c) => c.value) };
   }
 }
 

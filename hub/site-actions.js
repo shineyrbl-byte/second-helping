@@ -1,7 +1,7 @@
 // Registers the coordinator page's operations with the agent runtime. Each wraps a method of App.page,
 // which the page's own form and buttons use too.
 import { App } from './js/app.js';
-import { DIETARY, ALLERGENS } from './kit/surplus.js';
+import { DIETARY, ALLERGENS, CATEGORIES } from './kit/surplus.js';
 import { HUB } from './js/hub-data.js';
 
 class SiteActions {
@@ -31,6 +31,7 @@ class SiteActions {
         type: 'object', additionalProperties: false,
         properties: {
           people: { type: 'integer', minimum: 1, maximum: 500, description: 'How many people to feed.' },
+          categories: { type: 'array', maxItems: 5, items: { type: 'string', enum: CATEGORIES }, description: 'Kinds of food wanted: meal, bakery, produce, dairy, snack. Leave out for any.' },
           dietary: { type: 'array', maxItems: 7, items: { type: 'string', enum: DIETARY }, description: 'Dietary needs every item must meet.' },
           avoidAllergens: { type: 'array', maxItems: 14, items: { type: 'string', enum: ALLERGENS }, description: 'Allergens to avoid.' },
           pickupBy: { type: 'string', minLength: 5, maxLength: 5, description: 'Latest time to start a pickup, HH:MM 24-hour, Marrow Point time.' },

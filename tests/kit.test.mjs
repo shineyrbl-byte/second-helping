@@ -64,3 +64,12 @@ test('a stop whose window closes before arrival is flagged late', () => {
 });
 
 test('haversine', () => { assert.ok(Math.abs(km({ lat: 51.5, lon: -0.1 }, { lat: 51.6, lon: -0.1 }) - 11.12) < 0.05); });
+
+test('categories: a meal need skips produce and dairy, with the reason', async () => {
+  const { itemFits, validateFeed } = await import('../kit/surplus.js');
+  const item = { id: 'y', name: 'Yoghurt', portions: 5, category: 'dairy', pickupFrom: '18:00', pickupUntil: '19:00' };
+  const r = itemFits(item, { people: 5, categories: ['meal'] }, '2026-12-01');
+  assert.equal(r.fits, false); assert.match(r.reasons[0], /a dairy item, not meal/);
+  assert.equal(itemFits({ ...item, category: 'meal' }, { categories: ['meal', 'bakery'] }).fits, true);
+  assert.ok(validateFeed({ kit: KIT, version: 1, date: '2026-12-01', shop: { id: 'a', name: 'A', lat: 1, lon: 1 }, items: [{ ...item, category: 'cake' }] }).errors.some((e) => e.includes('category must be')));
+});
