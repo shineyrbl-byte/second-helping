@@ -23,6 +23,8 @@ Second Helping does it the open-agentic-web way:
 
 ## Live
 
+🎬 **Demo video (1:41, captioned):** https://youtu.be/-avlUVFBqcY
+
 | Site | URL | Agent network |
 |---|---|---|
 | **Second Helping coordinator** | https://second-helping-delta.vercel.app | `https://second-helping-delta.vercel.app/second_helping` |

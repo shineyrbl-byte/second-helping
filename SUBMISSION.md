@@ -12,6 +12,8 @@
 
 **Code:** https://github.com/shineyrbl-byte/second-helping
 
+**Video (public, 1:41):** https://youtu.be/-avlUVFBqcY. Captioned, no narration: the live sites, a real run on a free OpenRouter model, and the shop hold window from the e2e run. The rules ask for the entrant's own voice; to add it, record over `video/final/second-helping-demo.mp4`.
+
 **Screenshots (docs/screenshots/):** live-coordinator-top, live-coordinator-plan, consent-card, hold-window, live-lantern_cafe, shop-board-with-partner-hold, live-partner-shops, architecture (docs/architecture.svg)
 
 **Mozilla Otari:** not used for the demo. I used OpenRouter's free models through the sites' "Connect with OpenRouter" button. Hosted Otari is the sites' default router, so visitors with an Otari key can use it. (If you do use Otari before submitting, add your Otari account email and one sentence on a problem you hit.)
