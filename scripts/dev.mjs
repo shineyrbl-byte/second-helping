@@ -1,6 +1,6 @@
 // Serves the generated sites on their local origins (sites.config.json "local") with the same headers as production:
 // CORS on the public agent files and the surplus feed, the sandbox worker's CSP, and /surplus-feed.json built live.
-//   node scripts/dev.mjs
+//   node scripts/dev.mjs      (restart it after node scripts/build-sites.mjs: Node caches the feed modules)
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
