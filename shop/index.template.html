@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{name}} · Marrow Point</title>
+    <meta name="description" content="{{tagline}} Tonight's surplus food, shared with Second Helping partners." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>{{emoji}}</text></svg>" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./assistant.css" />
+    <script type="module" src="./js/app.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <span class="brand">{{emoji}} {{name}}</span>
+      <nav><a href="#tonight">Tonight's surplus</a><a href="#visit">Visit</a><a href="#assistant">Ask us</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>{{name}}</h1>
+        <p class="tagline">{{tagline}}</p>
+        <p>{{about}}</p>
+      </section>
+
+      <section id="tonight" aria-labelledby="tonight-h">
+        <h2 id="tonight-h">Tonight's surplus</h2>
+        <p class="muted" id="board-date"></p>
+        <p>Food banks, shelters, community fridges and neighbours can reserve what's left and collect it at the pickup time. It's free.
+          Partner sites read this board from our <a href="./surplus-feed.json">public surplus feed</a>.</p>
+        <ul id="board" class="board"></ul>
+        <form id="reserve-form" class="reserve" hidden>
+          <h3>Reserve <span id="reserve-item"></span></h3>
+          <input type="hidden" name="itemId" />
+          <label>Portions <input name="portions" type="number" min="1" max="40" value="1" required /></label>
+          <label>Name of the person collecting <input name="name" autocomplete="name" maxlength="80" required /></label>
+          <label>Organisation <small>(optional)</small> <input name="organisation" autocomplete="organization" maxlength="80" /></label>
+          <div class="row"><button type="submit">Reserve for collection</button><button type="button" id="reserve-cancel" class="secondary">Cancel</button></div>
+        </form>
+        <p id="reserve-status" role="status"></p>
+        <h3>Reservations from this browser</h3>
+        <ul id="reservations" class="reservations"></ul>
+      </section>
+
+      <section id="visit" class="visit" aria-labelledby="visit-h">
+        <h2 id="visit-h">Visit</h2>
+        <div class="cols">
+          <div><h3>Where</h3><p id="address">{{address}}</p><p id="phone">{{phone}}</p></div>
+          <div><h3>Hours</h3><ul id="hours">{{hours}}</ul></div>
+          <div><h3>Menu</h3><ul id="menu">{{menu}}</ul></div>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask {{name}}</h2>
+        <p>Ask what's left tonight, what fits a diet or allergy, and reserve portions for collection.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. You confirm a reservation before it is made.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>{{name}} is a <strong>demo shop</strong> in the fictional town of Marrow Point, part of
+        <a href="https://github.com/shineyrbl-byte/second-helping">Second Helping</a> on the open agentic web.
+        Reservations are kept in this browser; no food is really held.</p>
+    </footer>
+  </body>
+</html>

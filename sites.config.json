@@ -1,0 +1,15 @@
+{
+  "_note": "Origins of the four sites. 'local' is for scripts/dev.mjs; fill 'prod' with the deployed https origins, then run: node scripts/build-sites.mjs --env prod",
+  "local": {
+    "hub": "http://localhost:8080",
+    "crumb_and_kettle": "http://localhost:8081",
+    "lantern_cafe": "http://localhost:8082",
+    "harbour_grocer": "http://localhost:8083"
+  },
+  "prod": {
+    "hub": "https://second-helping-hub.vercel.app",
+    "crumb_and_kettle": "https://crumb-and-kettle.vercel.app",
+    "lantern_cafe": "https://lantern-cafe.vercel.app",
+    "harbour_grocer": "https://harbour-grocer.vercel.app"
+  }
+}

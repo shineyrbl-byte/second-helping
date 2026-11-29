@@ -1,0 +1,90 @@
+// Generates the three demo shop sites from shop/ (the template) and shops/<id>.js (each shop's data),
+// then builds and checks each agent network with the toolkit's build_network.mjs.
+//   node scripts/build-sites.mjs [--env local|prod]
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const env = process.argv.includes('--env') ? process.argv[process.argv.indexOf('--env') + 1] : 'local';
+const ORIGINS = JSON.parse(readFileSync(join(ROOT, 'sites.config.json'), 'utf8'))[env];
+if (!ORIGINS) throw new Error(`unknown env ${env}`);
+export const SHOP_IDS = ['crumb_and_kettle', 'lantern_cafe', 'harbour_grocer'];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const PUBLIC_JSON = (network) => ['/agent-manifest.json', `/${network}.network.json`, '/links.json', '/agent-mcp.json', '/.well-known/nsdeploy.json', '/.well-known/nsdeploy-agent.json', '/surplus-feed.json'];
+
+function manifest(shop, origin) {
+  return {
+    brand: `${shop.name} Assistant`,
+    networks: [{
+      name: shop.network, front_man: `${shop.network}_assistant`, hocon: `./${shop.network}.network.json`,
+      description: `Ask what ${shop.name} has left tonight, what fits a diet or allergy, and reserve portions for collection.`,
+      tags: ['agentified-website', 'second-helping', 'surplus-food'],
+      sample_queries: ['What do you have left tonight that is vegan?', 'Is anything halal and free of milk? We can pick up by 19:30.', "Reserve 6 portions of your most filling halal food for collection. I'm Sam from the Harbour Pantry.", 'Can you deliver the food to our shelter?'],
+    }],
+    llm_router: { base_url: 'https://api.otari.ai/api/v1', mock: false, byok_router: 'https://api.otari.ai/api/v1' },
+    allowed_peers: [],
+    peer_policy: { mode: 'closed', deny_origins: [], note: 'Calls no other sites. Other sites may run this network; the Second Helping coordinator may ask to hold food, which opens on this site.' },
+    agent_mcp: { protocol: 'nsdeploy-agent-mcp/v1', network: shop.network, front_man: `${shop.network}_assistant`, available: false, reason: 'This is a static bundle; a public MCP facade requires an application host.' },
+    theme: { primary: shop.theme.primary },
+    linking: { protocol: 'nsdeploy-link/v1', exports: [{ network: shop.network, front_man: `${shop.network}_assistant`, aliases: [shop.network, `${shop.network}_assistant`], url: shop.network }], imports: [], link_updates: { mode: 'browser-local' } },
+    deployment: { mode: 'static', self_contained_runtime: true, browser_mock: false, direct_byok: true, direct_mcp_requires_cors: true, public_mcp_facade: false },
+    actions: { version: 1, module: './site-actions.js', bridge: './bridge/action-bridge.html', agentTools: ['get_shop_state', 'list_surplus', 'reserve_surplus', 'hold_for_collection'] },
+    'x-second-helping': { kit: 'second-helping/surplus-feed', feed: './surplus-feed.json', site: origin },
+  };
+}
+
+function vercel(network) {
+  return {
+    rewrites: [{ source: '/surplus-feed.json', destination: '/api/surplus-feed' }],
+    headers: [
+      ...PUBLIC_JSON(network).map((source) => ({ source, headers: [{ key: 'Access-Control-Allow-Origin', value: '*' }] })),
+      { source: '/runtime/sandbox-worker.js', headers: [{ key: 'Content-Security-Policy', value: "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'" }] },
+    ],
+  };
+}
+
+const FEED_FN = `// Serves /surplus-feed.json (rewritten here by vercel.json): tonight's board, dated today in Marrow Point.
+import { SHOP } from '../js/shop-data.js';
+import { buildFeed } from '../js/feed.js';
+import { today } from '../kit/time.js';
+import { SITE_ORIGIN } from '../js/site-config.js';
+export const config = { runtime: 'edge' };
+export default function handler() {
+  return new Response(JSON.stringify(buildFeed(SHOP, today(), \`\${SITE_ORIGIN}/\${SHOP.network}\`), null, 1), {
+    headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=300' },
+  });
+}
+`;
+
+for (const id of SHOP_IDS) {
+  const { SHOP: shop } = await import(pathToFileURL(join(ROOT, 'shops', `${id}.js`)).href);
+  const out = join(ROOT, 'sites', id), origin = ORIGINS[id];
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  for (const f of readdirSync(join(ROOT, 'shop'))) {
+    if (f.includes('.template.') || f === 'kit') continue;
+    cpSync(join(ROOT, 'shop', f), join(out, f), { recursive: true });
+  }
+  cpSync(join(ROOT, 'kit'), join(out, 'kit'), { recursive: true });
+  cpSync(join(ROOT, 'toolkit', 'runtime'), join(out, 'runtime'), { recursive: true });
+  cpSync(join(ROOT, 'shops', `${id}.js`), join(out, 'js', 'shop-data.js'));
+  writeFileSync(join(out, 'js', 'site-config.js'), `// Generated by scripts/build-sites.mjs (--env ${env}).\nexport const SITE_ORIGIN = ${JSON.stringify(origin)};\nexport const COORDINATOR_ORIGINS = ${JSON.stringify([ORIGINS.hub])};\n`);
+  const fill = (t) => t.replaceAll('{{name}}', esc(shop.name)).replaceAll('{{tagline}}', esc(shop.tagline)).replaceAll('{{about}}', esc(shop.about))
+    .replaceAll('{{emoji}}', shop.emoji).replaceAll('{{address}}', esc(shop.address)).replaceAll('{{phone}}', esc(shop.phone))
+    .replaceAll('{{hours}}', shop.hours.map(([d, h]) => `<li>${esc(d)}: ${esc(h)}</li>`).join(''))
+    .replaceAll('{{menu}}', shop.menu.map(([n, p]) => `<li>${esc(n)} <span class="muted">${esc(p)}</span></li>`).join(''))
+    .replaceAll('{{network}}', shop.network).replaceAll('{{front}}', `${shop.network}_assistant`).replaceAll('{{id}}', shop.id);
+  let html = fill(readFileSync(join(ROOT, 'shop', 'index.template.html'), 'utf8'));
+  html = html.replace('</head>', `    <style>:root { --primary: ${shop.theme.primary}; --accent: ${shop.theme.accent}; --bg: ${shop.theme.bg}; --ns-primary: ${shop.theme.primary}; --ns-accent: ${shop.theme.primary}; }</style>\n  </head>`);
+  writeFileSync(join(out, 'index.html'), html);
+  writeFileSync(join(out, `${shop.network}.hocon`), fill(readFileSync(join(ROOT, 'shop', 'network.template.hocon'), 'utf8')));
+  writeFileSync(join(out, 'agent-manifest.json'), JSON.stringify(manifest(shop, origin), null, 2) + '\n');
+  writeFileSync(join(out, 'links.json'), JSON.stringify({ version: 1, networks: { [shop.network]: {} } }, null, 2) + '\n');
+  writeFileSync(join(out, 'vercel.json'), JSON.stringify(vercel(shop.network), null, 2) + '\n');
+  mkdirSync(join(out, 'api'), { recursive: true });
+  writeFileSync(join(out, 'api', 'surplus-feed.js'), FEED_FN);
+  const res = execFileSync('node', [join(ROOT, 'toolkit', 'scripts', 'build_network.mjs'), join(out, `${shop.network}.hocon`), '--manifest', join(out, 'agent-manifest.json')], { encoding: 'utf8' });
+  console.log(`\n=== ${shop.name} (${origin})\n${res.trim()}`);
+}
