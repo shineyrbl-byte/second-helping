@@ -1,0 +1,343 @@
+{
+ "date": "2026-11-29T19:37:30.134Z",
+ "results": [
+  {
+   "id": "E0",
+   "name": "coordinator boots with the visitor's saved setup (scripted router)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "E1",
+   "name": "one consent card per shop, naming the shop, its host and the request",
+   "ok": true,
+   "detail": "crumb_and_kettle, lantern_cafe, harbour_grocer"
+  },
+  {
+   "id": "E2",
+   "name": "nothing reached a shop before the visitor allowed it",
+   "ok": true,
+   "detail": "crumb_and_kettle: 0 before, lantern_cafe: 0 before, harbour_grocer: 0 before"
+  },
+  {
+   "id": "E3",
+   "name": "each shop's own network ran in this browser, offered only its shared reads/write",
+   "ok": true,
+   "detail": "Crumb & Kettle Bakery: website_get_shop_state/website_list_surplus/website_hold_for_collection; Lantern Café: website_get_shop_state/website_list_surplus/website_hold_for_collection; Harbour Corner Grocer: website_get_shop_state/website_list_surplus/website_hold_for_collection"
+  },
+  {
+   "id": "E4",
+   "name": "each shop's board was read on its own origin through its bridge",
+   "ok": true,
+   "detail": "crumb_and_kettle: 8 bridge files, lantern_cafe: 8 bridge files, harbour_grocer: 8 bridge files"
+  },
+  {
+   "id": "E5",
+   "name": "the invented offer (beef-burgers) was rejected by the feed check",
+   "ok": true,
+   "detail": "Lantern Café lists no item \"beef-burgers\""
+  },
+  {
+   "id": "E6",
+   "name": "the plan covers 30 people with halal meals and is shown on the page",
+   "ok": true,
+   "detail": "43 portions, 1 stops: 19:40 Lantern Café"
+  },
+  {
+   "id": "E7",
+   "name": "the hold opened in the bakery's own window",
+   "ok": true,
+   "detail": "http://localhost:8081/bridge/action-bridge.html"
+  },
+  {
+   "id": "E8",
+   "name": "the coordinator got a hold code and recorded it on the page",
+   "ok": true,
+   "detail": "SH-GR4P"
+  },
+  {
+   "id": "E9",
+   "name": "the collector's name and organisation never reached any model request",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "E10",
+   "name": "the bakery's own page shows the hold, marked as made via a partner site",
+   "ok": true,
+   "detail": "SH-GR4P · 14 × Vegetable pasties · collect 18:30–19:30 · E2E Pantry · via a partner site"
+  },
+  {
+   "id": "E11",
+   "name": "cancelling in the shop window holds nothing and says so",
+   "ok": true,
+   "detail": "COORDINATOR_HOLD: HOLD_RESULT {\"action\":\"http://localhost:8082/lantern_cafe#hold_for_collection\",\"requestId\":\"45b639aa-294c-4f5a-a55d-8ddef0f9e11c:0\",\"status\":\""
+  },
+  {
+   "id": "E12",
+   "name": "declining a card sends nothing at all to that shop",
+   "ok": true,
+   "detail": "0 requests after decline"
+  },
+  {
+   "id": "E13",
+   "name": "every model request went to the visitor's router with their key and model",
+   "ok": true,
+   "detail": "24 model requests"
+  },
+  {
+   "id": "E14",
+   "name": "no site ever received the key (no Authorization header; no key cookie at any shop)",
+   "ok": true,
+   "detail": "256 site requests checked"
+  },
+  {
+   "id": "E15",
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "modelRequests": [
+  {
+   "role": "coordinator",
+   "step": "website_get_hub_state",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "website_set_need",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "crumb_and_kettle",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "shop:Crumb & Kettle Bakery",
+   "step": "website_list_surplus",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Tonight's halal meals for 30 people, pickup by 20:00. List item ids and portions."
+  },
+  {
+   "role": "shop:Crumb & Kettle Bakery",
+   "step": "answer",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Tonight's halal meals for 30 people, pickup by 20:00. List item ids and portions."
+  },
+  {
+   "role": "coordinator",
+   "step": "lantern_cafe",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "shop:Lantern Café",
+   "step": "website_list_surplus",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Tonight's halal meals for 30 people, pickup by 20:00. List item ids and portions."
+  },
+  {
+   "role": "shop:Lantern Café",
+   "step": "answer",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Tonight's halal meals for 30 people, pickup by 20:00. List item ids and portions."
+  },
+  {
+   "role": "coordinator",
+   "step": "harbour_grocer",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "shop:Harbour Corner Grocer",
+   "step": "website_list_surplus",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Tonight's halal meals for 30 people, pickup by 20:00. List item ids and portions."
+  },
+  {
+   "role": "shop:Harbour Corner Grocer",
+   "step": "answer",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Tonight's halal meals for 30 people, pickup by 20:00. List item ids and portions."
+  },
+  {
+   "role": "coordinator",
+   "step": "website_plan_pickups",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "answer",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "crumb_and_kettle",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "shop:Crumb & Kettle Bakery",
+   "step": "website_hold_for_collection",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Please hold 14 portions of vegetable-pasties for collection tonight."
+  },
+  {
+   "role": "shop:Crumb & Kettle Bakery",
+   "step": "answer",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Please hold 14 portions of vegetable-pasties for collection tonight."
+  },
+  {
+   "role": "coordinator",
+   "step": "website_record_hold",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "answer",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "lantern_cafe",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "shop:Lantern Café",
+   "step": "website_hold_for_collection",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Please hold 5 portions of lentil-soup for collection tonight."
+  },
+  {
+   "role": "shop:Lantern Café",
+   "step": "answer",
+   "offered": [
+    "website_get_shop_state",
+    "website_list_surplus",
+    "website_hold_for_collection"
+   ],
+   "shopRequest": "Please hold 5 portions of lentil-soup for collection tonight."
+  },
+  {
+   "role": "coordinator",
+   "step": "answer",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "harbour_grocer",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  },
+  {
+   "role": "coordinator",
+   "step": "answer",
+   "offered": [
+    "website_get_hub_state",
+    "website_set_need",
+    "website_plan_pickups",
+    "website_record_hold"
+   ]
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
-  "_note": "Origins of the four sites. 'local' is for scripts/dev.mjs; fill 'prod' with the deployed https origins, then run: node scripts/build-sites.mjs --env prod",
+  "_note": "Origins of the four sites. 'local' is for scripts/dev.mjs; fill 'prod' with the deployed https origins, then run: node scripts/build-sites.mjs --env prod Locally the coordinator uses 127.0.0.1 and the shops localhost, so the runtime's loopback key cookie (set on the coordinator's host) never reaches a shop.",
   "local": {
-    "hub": "http://localhost:8080",
+    "hub": "http://127.0.0.1:8080",
     "crumb_and_kettle": "http://localhost:8081",
     "lantern_cafe": "http://localhost:8082",
     "harbour_grocer": "http://localhost:8083"

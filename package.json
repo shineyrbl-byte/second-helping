@@ -1,0 +1,20 @@
+{
+  "name": "second-helping",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Surplus food on the open agentic web",
+  "scripts": {
+    "build": "node scripts/build-sites.mjs",
+    "dev": "node scripts/dev.mjs",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "e2e": "node tests/e2e/run-e2e.mjs"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}
