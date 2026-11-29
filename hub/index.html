@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Second Helping · surplus food on the open agentic web</title>
+    <meta name="description" content="Food banks, shelters and community fridges ask local shops' own agents what food is left tonight, get a checked pickup plan, and hold it on each shop's site. No platform in the middle." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍞</text></svg>" />
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./assistant.css" />
+    <style>:root { --primary: #6b3fa0; --accent: #f2a541; --bg: #f8f5fc; --ns-primary: #6b3fa0; --ns-accent: #6b3fa0; }</style>
+    <script type="module" src="./js/app.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <span class="brand">🍞 Second Helping</span>
+      <nav><a href="#need-h">Plan a collection</a><a href="#shops-h">Partner shops</a><a href="#assistant">Ask the coordinator</a><a href="#how">How it works</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Tonight's surplus, to the people who need it</h1>
+        <p class="tagline">For food banks, shelters, community fridges and volunteers in Marrow Point.</p>
+        <p>Local shops keep their own websites. Each one's own assistant knows what food is left tonight.
+          Tell the coordinator what you need: it asks each shop's assistant (you approve each one), checks every answer against the shop's
+          public surplus feed, plans the pickups, and holds the food on each shop's own site.</p>
+        <p class="muted" id="today"></p>
+      </section>
+
+      <section aria-labelledby="need-h">
+        <h2 id="need-h">What do you need?</h2>
+        <form id="need" class="need">
+          <div class="grid">
+            <label>People to feed <input name="people" type="number" min="1" max="500" required /></label>
+            <label>Start pickups by <input name="pickupBy" type="time" /></label>
+            <label>Collecting from <select name="start"></select></label>
+            <label>Travelling by <select name="transport"><option value="walk">foot</option><option value="cycle">bike</option><option value="car">car</option></select></label>
+          </div>
+          <fieldset><legend>Every item must be</legend><div id="dietary-box" class="chks"></div></fieldset>
+          <fieldset><legend>Avoid allergens</legend><div id="allergen-box" class="chks"></div></fieldset>
+          <div class="row"><button type="submit">Plan from all shop feeds</button><span class="muted">No AI needed for this: it reads each shop's public feed.</span></div>
+          <p id="need-status" role="status"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="plan-h">
+        <h2 id="plan-h">Pickup plan</h2>
+        <div id="plan" class="plan"></div>
+        <h3>Held at shops</h3>
+        <ul id="holds" class="holds"></ul>
+      </section>
+
+      <section aria-labelledby="shops-h">
+        <h2 id="shops-h">Partner shops</h2>
+        <p class="muted">Each shop is its own website with its own agent network. Nothing here is stored centrally: the coordinator reads each shop's public feed and asks each shop's assistant.</p>
+        <ul id="shops" class="shops"></ul>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the Second Helping coordinator</h2>
+        <p>Describe your need, for example "Dinner for 30 tonight, halal, pickups by 20:00 from the Harbour Pantry". It asks each shop's assistant, after you approve each one.</p>
+        <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose below. Each shop's assistant runs here, in your browser, on your key: you approve each shop on a card first, and holds are confirmed in each shop's own window.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+
+      <section id="how" aria-labelledby="how-h">
+        <h2 id="how-h">How it works</h2>
+        <ol class="how">
+          <li><strong>Every shop keeps its own site</strong> and publishes a small agent network plus a public surplus feed (<code>/surplus-feed.json</code>, the Second Helping kit format).</li>
+          <li><strong>The coordinator asks each shop's assistant</strong> what fits your need. Each shop's network runs in your browser, on your AI key, after you approve it on a card.</li>
+          <li><strong>Code checks what the assistants said</strong> against each shop's feed: an item or a portion count that isn't on the feed is rejected before planning.</li>
+          <li><strong>Holds happen on the shop's own site</strong>, in a window where you type the collector's name. The coordinator only gets the hold code.</li>
+        </ol>
+        <p class="muted">Any food business can join with the <a href="https://github.com/shineyrbl-byte/second-helping/tree/master/kit">Second Helping kit</a>.</p>
+      </section>
+    </main>
+    <footer><p>Second Helping is a demo in the fictional town of Marrow Point, built on the <a href="https://github.com/cognizant-ai-labs/agentic-web">open agentic web</a>. <a href="https://github.com/shineyrbl-byte/second-helping">Source</a>.</p></footer>
+  </body>
+</html>
