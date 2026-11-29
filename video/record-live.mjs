@@ -40,7 +40,7 @@ const smooth = async (page, to, ms) => page.evaluate(async ([to, ms]) => {
 const yOf = (page, sel) => page.evaluate((s) => document.querySelector(s).getBoundingClientRect().top + scrollY - 70, sel);
 
 await scene('s1-hub', async (page) => {
-  await page.goto(P.hub, { waitUntil: 'networkidle' }); await sleep(3500);
+  await page.goto(P.hub + '/?clock=17:45', { waitUntil: 'networkidle' }); await sleep(3500);
   await smooth(page, await yOf(page, '#need-h'), 2500); await sleep(3000);
 });
 await scene('s2-bakery', async (page) => {
@@ -49,7 +49,7 @@ await scene('s2-bakery', async (page) => {
   await smooth(page, (await yOf(page, '#tonight')) + 380, 2000); await sleep(2000);
 });
 await scene('s4-feeds-plan', async (page) => {
-  await page.goto(P.hub, { waitUntil: 'networkidle' }); await sleep(800);
+  await page.goto(P.hub + '/?clock=17:45', { waitUntil: 'networkidle' }); await sleep(800);
   await page.evaluate(() => scrollTo(0, document.querySelector('#need-h').getBoundingClientRect().top + scrollY - 70)); await sleep(1500);
   const btn = page.locator('#need button[type=submit], #need button').last();
   await smooth(page, (await btn.evaluate((e) => e.getBoundingClientRect().top + scrollY)) - 500, 1500); await sleep(800);
