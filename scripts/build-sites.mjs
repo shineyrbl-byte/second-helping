@@ -1,7 +1,7 @@
 // Generates the three demo shop sites from shop/ (the template) and shops/<id>.js (each shop's data),
 // then builds and checks each agent network with the toolkit's build_network.mjs.
 //   node scripts/build-sites.mjs [--env local|prod]
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, existsSync, renameSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,6 +11,14 @@ const env = process.argv.includes('--env') ? process.argv[process.argv.indexOf('
 const ORIGINS = JSON.parse(readFileSync(join(ROOT, 'sites.config.json'), 'utf8'))[env];
 if (!ORIGINS) throw new Error(`unknown env ${env}`);
 export const SHOP_IDS = ['crumb_and_kettle', 'lantern_cafe', 'harbour_grocer'];
+/** Empty a site folder but keep its .vercel link, so redeploys go to the same Vercel project. */
+function resetDir(out) {
+  const link = join(out, '.vercel'), keep = join(ROOT, 'sites', `.vercel-${out.split('/').pop()}`);
+  if (existsSync(link)) { rmSync(keep, { recursive: true, force: true }); renameSync(link, keep); }
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  if (existsSync(keep)) renameSync(keep, link);
+}
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const PUBLIC_JSON = (network) => ['/agent-manifest.json', `/${network}.network.json`, '/links.json', '/agent-mcp.json', '/.well-known/nsdeploy.json', '/.well-known/nsdeploy-agent.json', '/surplus-feed.json'];
 
@@ -61,8 +69,7 @@ export default function handler() {
 for (const id of SHOP_IDS) {
   const { SHOP: shop } = await import(pathToFileURL(join(ROOT, 'shops', `${id}.js`)).href);
   const out = join(ROOT, 'sites', id), origin = ORIGINS[id];
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
+  resetDir(out);
   for (const f of readdirSync(join(ROOT, 'shop'))) {
     if (f.includes('.template.') || f === 'kit') continue;
     cpSync(join(ROOT, 'shop', f), join(out, f), { recursive: true });
@@ -99,8 +106,7 @@ for (const id of SHOP_IDS) {
     const { SHOP: shop } = await import(pathToFileURL(join(ROOT, 'shops', `${id}.js`)).href);
     shops.push({ id, name: shop.name, base: `${ORIGINS[id]}/`, network: `${ORIGINS[id]}/${shop.network}`, tool: shop.network });
   }
-  rmSync(out, { recursive: true, force: true });
-  mkdirSync(out, { recursive: true });
+  resetDir(out);
   for (const f of readdirSync(join(ROOT, 'hub'))) {
     if (f.includes('.template.') || f === 'kit') continue;
     cpSync(join(ROOT, 'hub', f), join(out, f), { recursive: true });
