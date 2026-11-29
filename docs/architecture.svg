@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" font-family="Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2b2b33"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1e7a46"/></marker>
+    <style>
+      .t{font-size:15px;font-weight:700;fill:#22222a} .s{font-size:12px;fill:#55555f} .m{font-size:11.5px;fill:#55555f;font-family:Menlo,monospace}
+      .h{font-size:13px;font-weight:700;fill:#6b3fa0;letter-spacing:.06em}
+      .l{stroke:#2b2b33;stroke-width:1.6;fill:none;marker-end:url(#a)} .d{stroke:#7a7a85;stroke-width:1.4;fill:none;stroke-dasharray:5 4;marker-end:url(#a)}
+      .k{stroke:#1e7a46;stroke-width:1.8;fill:none;marker-end:url(#g)}
+    </style>
+  </defs>
+  <rect width="1240" height="760" fill="#faf8fd"/>
+  <text x="30" y="40" font-size="24" font-weight="700" fill="#22222a">Second Helping on the open agentic web</text>
+  <text x="30" y="62" class="s">Four origins, no central server or registry. Every agent runs in the visitor's browser, on the visitor's own LLM key.</text>
+
+  <!-- browser -->
+  <rect x="30" y="90" width="760" height="560" rx="18" fill="#ffffff" stroke="#6b3fa0" stroke-width="2"/>
+  <text x="50" y="118" class="h">VISITOR'S BROWSER (a food bank volunteer)</text>
+
+  <rect x="50" y="135" width="320" height="200" rx="14" fill="#f3edfa" stroke="#6b3fa0"/>
+  <text x="66" y="160" class="t">🍞 Second Helping coordinator page</text>
+  <text x="66" y="180" class="m">second-helping-delta.vercel.app</text>
+  <text x="66" y="206" class="s">• need form, partner shops, plan, holds</text>
+  <text x="66" y="224" class="s">• coordinator agent network (JSON)</text>
+  <text x="66" y="242" class="s">• site actions: get_hub_state, set_need,</text>
+  <text x="80" y="258" class="s">plan_pickups, record_hold</text>
+  <rect x="66" y="272" width="288" height="50" rx="10" fill="#e3f4ea" stroke="#1e7a46"/>
+  <text x="78" y="292" class="t" fill="#1e7a46" style="fill:#1e7a46">Code checks the agents</text>
+  <text x="78" y="310" class="s">every offer verified against shop feeds</text>
+
+  <rect x="410" y="135" width="360" height="200" rx="14" fill="#fff7ec" stroke="#c47a2c"/>
+  <text x="426" y="160" class="t">Shop agent networks, loaded here</text>
+  <text x="426" y="180" class="s">after a consent card per shop (origin + request)</text>
+  <rect x="426" y="194" width="104" height="58" rx="9" fill="#fff" stroke="#8a4b14"/><text x="436" y="216" class="t" style="font-size:13px">🥖 Bakery</text><text x="436" y="236" class="m">network.json</text>
+  <rect x="540" y="194" width="104" height="58" rx="9" fill="#fff" stroke="#1f5f5b"/><text x="550" y="216" class="t" style="font-size:13px">🍲 Café</text><text x="550" y="236" class="m">network.json</text>
+  <rect x="654" y="194" width="104" height="58" rx="9" fill="#fff" stroke="#3d6b21"/><text x="664" y="216" class="t" style="font-size:13px">🥕 Grocer</text><text x="664" y="236" class="m">network.json</text>
+  <text x="426" y="278" class="s">They run on the visitor's model and step limit,</text>
+  <text x="426" y="296" class="s">with no chat history and no private data,</text>
+  <text x="426" y="314" class="s">and only the actions each shop's bridge shares.</text>
+  <path d="M370 210H408" class="l"/>
+
+  <rect x="50" y="370" width="340" height="120" rx="14" fill="#ffffff" stroke="#7a7a85" stroke-dasharray="6 4"/>
+  <text x="66" y="395" class="t">Hidden bridge frames (shop origins)</text>
+  <text x="66" y="415" class="s">list_surplus / get_shop_state run in a frame</text>
+  <text x="66" y="433" class="s">on each shop's own origin, with the shop's</text>
+  <text x="66" y="451" class="s">own code. Public board facts only ("*").</text>
+  <text x="66" y="474" class="m">bridge/action-bridge.html</text>
+
+  <rect x="420" y="370" width="350" height="120" rx="14" fill="#ffffff" stroke="#8a4b14" stroke-width="2"/>
+  <text x="436" y="395" class="t">Shop's own window (popup, shop origin)</text>
+  <text x="436" y="415" class="s">hold_for_collection opens here. The visitor</text>
+  <text x="436" y="433" class="s">types the collector's name and confirms.</text>
+  <text x="436" y="451" class="s">Only the hold code returns to the chat;</text>
+  <text x="436" y="469" class="s">the name never reaches any model.</text>
+
+  <path d="M745 252V368" class="d"/><text x="712" y="352" class="s">hold</text>
+  <path d="M410 322C340 330 280 340 260 368" class="d"/><text x="296" y="346" class="s">read board</text>
+
+  <rect x="50" y="520" width="720" height="110" rx="14" fill="#f6f6f8" stroke="#bdbdc7"/>
+  <text x="66" y="546" class="t">Browser runtime (agentify-website / nsDeploy, unmodified)</text>
+  <text x="66" y="568" class="s">parses and validates each network · consent cards · execution limits (4 partner calls / message, 1 per partner)</text>
+  <text x="66" y="588" class="s">website_* tools from registered site actions · irreversible actions need confirmation · BYOK key kept in this browser</text>
+  <text x="66" y="610" class="s">unknown outcomes reported as unknown, never retried</text>
+
+  <!-- shops outside -->
+  <text x="830" y="118" class="h">SHOP SITES (static, any host)</text>
+  <rect x="830" y="135" width="380" height="220" rx="14" fill="#fff" stroke="#c47a2c"/>
+  <text x="846" y="160" class="t">crumb-and-kettle-pi · lantern-cafe-dusky ·</text>
+  <text x="846" y="178" class="t">harbour-grocer (.vercel.app)</text>
+  <text x="846" y="204" class="m">agent-manifest.json   (CORS *)</text>
+  <text x="846" y="222" class="m">&lt;shop&gt;.network.json   (CORS *)</text>
+  <text x="846" y="240" class="m">links.json · .well-known/</text>
+  <text x="846" y="258" class="m">bridge/ (shared actions)</text>
+  <text x="846" y="276" class="m">surplus-feed.json     (edge fn, CORS *)</text>
+  <text x="846" y="302" class="s">Each shop keeps its own page, reserve form and</text>
+  <text x="846" y="320" class="s">agent for its own visitors. The kit's feed format</text>
+  <text x="846" y="338" class="s">is how any food business joins.</text>
+  <path d="M828 210H772" class="d"/><text x="780" y="200" class="s">fetch</text>
+  <path d="M828 345H362V324" class="k"/><text x="470" y="362" class="s" style="fill:#1e7a46">public feeds → offers verified by code</text>
+
+  <text x="830" y="398" class="h">VISITOR'S LLM ROUTER</text>
+  <rect x="830" y="410" width="380" height="110" rx="14" fill="#fff" stroke="#22222a"/>
+  <text x="846" y="436" class="t">OpenRouter (free models) · Otari · any</text>
+  <text x="846" y="454" class="t">OpenAI-compatible router with CORS</text>
+  <text x="846" y="478" class="s">The visitor's key goes only here, for the coordinator</text>
+  <text x="846" y="496" class="s">and every shop agent. No site ever receives it.</text>
+  <path d="M772 560C820 560 840 520 860 522" class="l"/><text x="784" y="548" class="s">model calls</text>
+
+  <text x="830" y="572" class="h">CHECKED</text>
+  <text x="830" y="594" class="s">16/16 end-to-end checks in headless Chrome with a</text>
+  <text x="830" y="612" class="s">scripted model: cards, bridge reads, feed check,</text>
+  <text x="830" y="630" class="s">hold window, cancel, decline, key and name privacy.</text>
+
+  <text x="30" y="690" class="s">Flow: 1 need → 2 consent card per shop → 3 each shop's agent reads its board in its own frame → 4 plan_pickups verifies offers against feeds and plans stops</text>
+  <text x="30" y="710" class="s">→ 5 on request, each shop's agent opens its own window to hold the food → 6 the coordinator records the hold code. Holds never pass through a central service.</text>
+</svg>
