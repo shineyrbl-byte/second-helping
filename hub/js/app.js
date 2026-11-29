@@ -6,6 +6,10 @@ import { readFeeds, buildPlan, checkNeed } from './plan.js';
 import { DIETARY, ALLERGENS, CATEGORIES } from '../kit/surplus.js';
 import { today, clock, longDate, ZONE } from '../kit/time.js';
 
+// Demo clock: ?clock=HH:MM pins the coordinator's "now" (for demos outside the shops' evening hours). Shown on the page.
+const DEMO_CLOCK = (() => { try { const c = new URLSearchParams(globalThis.location?.search ?? '').get('clock'); return /^([01]\d|2[0-3]):[0-5]\d$/.test(c ?? '') ? c : null; } catch { return null; } })();
+const nowClock = () => DEMO_CLOCK ?? clock();
+
 const LABEL = (s) => s.replace(/-/g, ' ');
 
 export class HubPage {
@@ -19,7 +23,7 @@ export class HubPage {
 
   getState() {
     return {
-      today: today(), todayLong: longDate(), timeNow: clock(), timeZone: ZONE,
+      today: today(), todayLong: longDate(), timeNow: nowClock(), demoClock: DEMO_CLOCK, timeZone: ZONE,
       need: { ...this.need, startName: this.startPoint().name },
       partnerShops: SHOPS.map((s) => { const f = this.feeds.find((x) => x.shop.id === s.id); return { id: s.id, name: s.name, network: s.network, site: s.base, feed: f ? (f.ok ? `ok, ${f.feed.items.length} items for ${f.feed.date}` : f.error) : 'not read yet' }; }),
       plan: this.plan ? this.summarise(this.plan) : null,
@@ -54,7 +58,7 @@ export class HubPage {
   async planPickups({ offers = [] } = {}) {
     await this.refreshFeeds();
     const s = this.startPoint();
-    this.plan = buildPlan(this.feeds, offers, { ...this.need, date: today() }, { start: s, now: clock(), speedKmh: HUB.transport[this.need.transport] ?? 12 });
+    this.plan = buildPlan(this.feeds, offers, { ...this.need, date: today() }, { start: s, now: nowClock(), speedKmh: HUB.transport[this.need.transport] ?? 12 });
     this.version++; this.render();
     return { ok: true, ...this.summarise(this.plan), version: this.version };
   }
@@ -91,7 +95,7 @@ export class HubPage {
     for (const c of f.querySelectorAll('input[name="categories"]')) c.checked = (this.need.categories ?? []).includes(c.value);
     for (const c of f.querySelectorAll('input[name="dietary"]')) c.checked = this.need.dietary.includes(c.value);
     for (const c of f.querySelectorAll('input[name="avoidAllergens"]')) c.checked = this.need.avoidAllergens.includes(c.value);
-    const d = this.doc.querySelector('#today'); if (d) d.textContent = `${longDate()}, ${clock()} Marrow Point time`;
+    const d = this.doc.querySelector('#today'); if (d) d.textContent = DEMO_CLOCK ? `${longDate()}, ${DEMO_CLOCK} Marrow Point time (demo clock)` : `${longDate()}, ${clock()} Marrow Point time`;
   }
 
   renderShops() {
