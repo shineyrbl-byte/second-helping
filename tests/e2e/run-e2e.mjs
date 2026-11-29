@@ -16,6 +16,9 @@ const SHOPS = { crumb_and_kettle: LOCAL.crumb_and_kettle, lantern_cafe: LOCAL.la
 const LABEL = { crumb_and_kettle: 'Crumb & Kettle Bakery', lantern_cafe: 'Lantern Café', harbour_grocer: 'Harbour Corner Grocer' };
 
 const results = [];
+// SHOTS=1 saves element screenshots of the real UI (consent card, shop window, holds) to docs/screenshots/.
+const SHOTS = process.env.SHOTS ? join(ROOT, 'docs', 'screenshots') : null;
+const shot = async (loc, name) => { if (SHOTS) { (await import('node:fs')).mkdirSync(SHOTS, { recursive: true }); await loc.screenshot({ path: join(SHOTS, `${name}.png`) }).catch((e) => console.log('shot failed', name, e.message)); } };
 const check = (id, name, ok, detail = '') => { results.push({ id, name, ok: Boolean(ok), detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${id} ${name}${detail ? ` · ${detail}` : ''}`); };
 
 execFileSync('node', [join(ROOT, 'scripts', 'build-sites.mjs'), '--env', 'local'], { stdio: 'ignore' });
@@ -33,6 +36,7 @@ await context.addInitScript(({ hub, key, router }) => {
 }, { hub: HUB, key: KEY, router: `http://127.0.0.1:${ROUTER_PORT}/v1` });
 
 const page = await context.newPage();
+await page.setViewportSize({ width: 1100, height: 900 });
 const consoleErrors = [];
 page.on('pageerror', (e) => consoleErrors.push(String(e.message)));
 const siteLog = (id, since = 0) => sites.log.filter((r) => r.site === id && r.time >= since);
@@ -51,6 +55,7 @@ async function turn(message, { onCard = () => 'Allow', onWindow = null, finalMar
       const textNow = await card.innerText();
       const shop = Object.keys(LABEL).find((s) => textNow.includes(LABEL[s]));
       const requestsBefore = shop ? siteLog(shop).length : -1;
+      if (shop === 'lantern_cafe' && !cards.some((c) => c.shop)) await shot(card, 'consent-card');
       const choice = onCard(shop, textNow);
       cards.push({ shop, text: textNow, requestsBeforeAnswer: requestsBefore, choice, at: Date.now() });
       await card.getByRole('button', { name: choice, exact: true }).click();
@@ -104,19 +109,23 @@ try {
   const t2 = await turn('Hold 14 vegetable-pasties at crumb_and_kettle', {
     finalMarker: 'COORDINATOR_HOLD',
     onWindow: async (w) => {
+      await w.setViewportSize({ width: 640, height: 820 }).catch(() => {});
       await w.getByLabel(/Name of the person collecting/).fill(COLLECTOR);
       await w.getByLabel(/Organisation/).fill(ORG);
+      await shot(w.locator('body'), 'hold-window');
       await w.getByRole('button', { name: 'Hold it for collection' }).click();
       await w.waitForEvent('close', { timeout: 15000 }).catch(() => {});
     },
   });
   const code = t2.final.match(/SH-[A-Z2-9]{4}/)?.[0];
   check('E7', "the hold opened in the bakery's own window", t2.windows.length === 1 && t2.windows[0].url.startsWith(SHOPS.crumb_and_kettle), t2.windows[0]?.url ?? 'no window');
+  await shot(page.locator('#plan-h').locator('..'), 'coordinator-plan-and-holds');
   check('E8', 'the coordinator got a hold code and recorded it on the page', Boolean(code) && (await page.locator('#holds').innerText()).includes(code), code ?? t2.final.slice(0, 200));
   check('E9', "the collector's name and organisation never reached any model request", router.records.every((r) => !(r.watchedSeen ?? []).length) && !t2.final.includes(COLLECTOR));
   const shopPage = await context.newPage();
   await shopPage.goto(SHOPS.crumb_and_kettle, { waitUntil: 'domcontentloaded' });
   const reservations = await shopPage.locator('#reservations').innerText();
+  await shot(shopPage.locator('#tonight'), 'shop-board-with-partner-hold');
   check('E10', "the bakery's own page shows the hold, marked as made via a partner site", Boolean(code) && reservations.includes(code) && reservations.includes('via a partner site'), reservations.split('\n')[0]);
   await shopPage.close();
 

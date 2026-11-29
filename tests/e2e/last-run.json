@@ -1,5 +1,5 @@
 {
- "date": "2026-11-29T19:40:37.351Z",
+ "date": "2026-11-29T19:50:49.006Z",
  "results": [
   {
    "id": "E0",
@@ -41,7 +41,7 @@
    "id": "E6",
    "name": "the plan covers 30 people with halal meals and is shown on the page",
    "ok": true,
-   "detail": "43 portions, 1 stops: 19:43 Lantern Café"
+   "detail": "43 portions, 1 stops: 19:53 Lantern Café"
   },
   {
    "id": "E7",
@@ -53,7 +53,7 @@
    "id": "E8",
    "name": "the coordinator got a hold code and recorded it on the page",
    "ok": true,
-   "detail": "SH-ZKRQ"
+   "detail": "SH-BRBT"
   },
   {
    "id": "E9",
@@ -65,13 +65,13 @@
    "id": "E10",
    "name": "the bakery's own page shows the hold, marked as made via a partner site",
    "ok": true,
-   "detail": "SH-ZKRQ · 14 × Vegetable pasties · collect 18:30–19:30 · E2E Pantry · via a partner site"
+   "detail": "SH-BRBT · 14 × Vegetable pasties · collect 18:30–19:30 · E2E Pantry · via a partner site"
   },
   {
    "id": "E11",
    "name": "cancelling in the shop window holds nothing and says so",
    "ok": true,
-   "detail": "COORDINATOR_HOLD: HOLD_RESULT {\"action\":\"http://localhost:8082/lantern_cafe#hold_for_collection\",\"requestId\":\"91226da6-772b-481a-9bb6-571bec8554aa:0\",\"status\":\""
+   "detail": "COORDINATOR_HOLD: HOLD_RESULT {\"action\":\"http://localhost:8082/lantern_cafe#hold_for_collection\",\"requestId\":\"5140d665-e7e8-4c76-b35e-2e72014c41f5:0\",\"status\":\""
   },
   {
    "id": "E12",
@@ -89,7 +89,7 @@
    "id": "E14",
    "name": "no site ever received the key (no Authorization header; no key cookie at any shop)",
    "ok": true,
-   "detail": "266 site requests checked"
+   "detail": "270 site requests checked"
   },
   {
    "id": "E15",

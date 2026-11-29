@@ -41,3 +41,18 @@ button.secondary { background: transparent; color: var(--primary); border: 1px s
 .assistant { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
 .assistant-note { font-size: 13.5px; color: var(--muted); }
 footer { max-width: 960px; margin: 0 auto; padding: 0 20px 40px; color: var(--muted); font-size: 13.5px; }
+
+/* The shop's own window for a partner's hold (bridge/hold-window-action.js). */
+body > header:not(.top) { background: var(--primary); color: #fff; padding: 14px 20px; }
+body > header:not(.top) .brand { font-weight: 800; font-size: 18px; }
+body > main > .intro h1 { font-size: 28px; margin-top: 18px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.panel p { margin: 4px 0; }
+form.panel fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 12px; }
+form.panel legend { font-weight: 800; margin-bottom: 6px; }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 600; font-size: 14px; }
+.field input { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; }
+.field-error { color: #b3261e; font-size: 13.5px; margin: 0; }
+.actions { display: flex; gap: 10px; margin-top: 14px; }
+.confirmation { background: color-mix(in srgb, var(--accent) 14%, white); border: 2px solid var(--accent); border-radius: 14px; padding: 16px; margin: 16px 0; }

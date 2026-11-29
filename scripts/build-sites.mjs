@@ -87,8 +87,9 @@ for (const id of SHOP_IDS) {
     .replaceAll('{{network}}', shop.network).replaceAll('{{front}}', `${shop.network}_assistant`).replaceAll('{{id}}', shop.id);
   const fill = fillWith(esc), fillPlain = fillWith((x) => String(x));
   let html = fill(readFileSync(join(ROOT, 'shop', 'index.template.html'), 'utf8'));
-  html = html.replace('</head>', `    <style>:root { --primary: ${shop.theme.primary}; --accent: ${shop.theme.accent}; --bg: ${shop.theme.bg}; --ns-primary: ${shop.theme.primary}; --ns-accent: ${shop.theme.primary}; }</style>\n  </head>`);
   writeFileSync(join(out, 'index.html'), html);
+  // The shop's colours go in its stylesheet, so its page and the hold window opened for partners share them.
+  writeFileSync(join(out, 'styles.css'), readFileSync(join(ROOT, 'shop', 'styles.css'), 'utf8') + `\n/* This shop's colours (generated). */\n:root { --primary: ${shop.theme.primary}; --accent: ${shop.theme.accent}; --bg: ${shop.theme.bg}; --ns-primary: ${shop.theme.primary}; --ns-accent: ${shop.theme.primary}; }\n`);
   // The network file is not HTML: no entity escaping (the build's HOCON parser takes the text as written).
   writeFileSync(join(out, `${shop.network}.hocon`), fillPlain(readFileSync(join(ROOT, 'shop', 'network.template.hocon'), 'utf8')));
   writeFileSync(join(out, 'agent-manifest.json'), JSON.stringify(manifest(shop, origin), null, 2) + '\n');
