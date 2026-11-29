@@ -1,5 +1,7 @@
 # Devpost submission: Open Agentic Web Challenge
 
+> ✅ **SUBMITTED on Devpost, 30 Nov 2026.**
+>
 > Deadline: **11 Jan 2027, 16:00 UTC** (21:30 IST). Video: **under 2 minutes**, public on YouTube, **you explaining it in your own
 > voice** (no AI narration), showing the project running in a browser. Add at least one screenshot.
 

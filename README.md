@@ -2,6 +2,8 @@
 
 **Surplus food on the open agentic web, with no platform in the middle.**
 
+> ✅ **Submitted to the Open Agentic Web Challenge** on 30 Nov 2026. Live: https://second-helping-delta.vercel.app · Video: https://youtu.be/-avlUVFBqcY
+
 At closing time, cafés and bakeries throw away good food while food banks, night shelters and community fridges run short.
 Today's fix is a platform that sits in the middle: it takes a cut, owns the relationship and decides who sees what.
 Small shops can't build their own systems, and a volunteer can't check twenty websites at 8 pm.
